@@ -378,6 +378,12 @@
     font-size: 1.15rem;
     box-shadow: 0 6px 20px rgba(37,211,102,.3);
   }
+  .btn-pdf-dl {
+    background: linear-gradient(135deg, var(--dark) 0%, var(--brown) 100%);
+    color: #fff;
+    margin-top: 10px;
+    box-shadow: 0 6px 20px rgba(42,24,16,.3);
+  }
   .btn-wrap { margin-top: 24px; display: flex; flex-direction: column; gap: 0; }
 
   /* ── RESUMEN ── */
@@ -487,6 +493,74 @@
   @media (min-width: 500px) {
     .card { margin: 18px auto 0; }
     .progress-wrap { margin: 0 auto; }
+  }
+
+  /* ════════════════════════════════════════════
+     HOJA PDF (mismo diseño que el generador)
+  ════════════════════════════════════════════ */
+  #pdf-root { display: none; }
+
+  .pdf-sheet{
+    --brick:#8c2b1e; --brick-d:#6f2116; --p-cream:#faf6f3; --p-line:#ecdfd8;
+    --p-ink:#2b2320; --p-muted:#6b5a52; --p-faint:#9a8a80;
+    width:210mm; min-height:297mm; background:#fff; padding:16mm 16mm 14mm;
+    font-family:'Helvetica Neue',Arial,sans-serif;
+    font-size:11.5px; line-height:1.45; color:var(--p-ink); margin:0 auto;
+  }
+  .pdf-sheet .p-header{ display:flex; justify-content:space-between; align-items:flex-start;
+    border-bottom:3px solid var(--brick); padding-bottom:14px; margin-bottom:22px;}
+  .pdf-sheet .brand-name{ font-size:26px; font-weight:800; letter-spacing:1px; color:var(--brick); line-height:1;}
+  .pdf-sheet .brand-sub{ font-size:12px; font-weight:600; color:var(--p-muted); letter-spacing:3px; margin-top:3px; text-transform:uppercase;}
+  .pdf-sheet .brand-tag{ font-size:10.5px; color:var(--p-faint); margin-top:6px;}
+  .pdf-sheet .p-header-right{ text-align:right; font-size:10.5px; color:#4a3f39;}
+  .pdf-sheet .p-header-right .doc-title{ font-size:15px; font-weight:800; color:var(--p-ink); letter-spacing:1px; margin-bottom:6px;}
+  .pdf-sheet .p-header-right div{ margin-bottom:2px;}
+
+  .pdf-sheet .info-row{ display:flex; gap:14px; margin-bottom:20px;}
+  .pdf-sheet .p-info-box{ flex:1; background:var(--p-cream); border:1px solid var(--p-line); border-radius:8px; padding:12px 14px;}
+  .pdf-sheet .p-info-box .label{ font-size:9px; font-weight:700; letter-spacing:1.5px; color:var(--brick); text-transform:uppercase; margin-bottom:6px;}
+  .pdf-sheet .p-info-box .line{ margin-bottom:3px;}
+  .pdf-sheet .p-info-box .line b{ color:var(--p-ink);}
+
+  .pdf-sheet .section-title{ font-size:12px; font-weight:800; letter-spacing:1px; color:var(--brick);
+    text-transform:uppercase; margin:4px 0 10px; display:flex; align-items:center; gap:8px;}
+  .pdf-sheet .section-title::after{ content:""; flex:1; height:1px; background:var(--p-line);}
+
+  .pdf-sheet table.detail{ width:100%; border-collapse:collapse;}
+  .pdf-sheet .detail th{ text-align:left; font-size:9px; letter-spacing:1px; text-transform:uppercase;
+    color:var(--p-faint); font-weight:700; padding:4px 8px; border-bottom:1.5px solid var(--p-line);}
+  .pdf-sheet .detail th.num,.pdf-sheet .detail td.num{ text-align:right; white-space:nowrap;}
+  .pdf-sheet .detail td{ padding:7px 8px; border-bottom:1px solid #f2eae5; vertical-align:top;}
+  .pdf-sheet .detail td .item{ font-weight:700; color:var(--p-ink);}
+  .pdf-sheet .detail td .desc{ font-size:10.5px; color:var(--p-muted); margin-top:2px;}
+  .pdf-sheet .detail tr:last-child td{ border-bottom:none;}
+  .pdf-sheet .subitems{ list-style:none; font-size:10.5px; color:var(--p-muted); margin-top:3px; padding:0;}
+  .pdf-sheet .subitems li{ padding-left:14px; position:relative; margin-bottom:1px;}
+  .pdf-sheet .subitems li::before{ content:"•"; color:#c88; position:absolute; left:2px;}
+  .pdf-sheet .subitems li.sublabel{ font-style:italic; color:var(--p-faint); padding-left:0;}
+  .pdf-sheet .subitems li.sublabel::before{ content:"";}
+
+  .pdf-sheet .delivery{ background:var(--p-ink); color:#f5ede8; border-radius:8px; padding:14px 18px;
+    margin:18px 0; display:flex; gap:26px; flex-wrap:wrap;}
+  .pdf-sheet .delivery .d-label{ font-size:8.5px; letter-spacing:1.5px; text-transform:uppercase; color:#c9a89a; margin-bottom:3px;}
+  .pdf-sheet .delivery .d-val{ font-size:12px; font-weight:600;}
+
+  .pdf-sheet .p-total-row{ display:flex; justify-content:flex-end; margin-top:8px;}
+  .pdf-sheet .total-box{ background:var(--brick); color:#fff; border-radius:10px; padding:16px 26px;
+    min-width:260px; display:flex; justify-content:space-between; align-items:center; gap:20px;}
+  .pdf-sheet .total-box .t-label{ font-size:12px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase;}
+  .pdf-sheet .total-box .t-val{ font-size:24px; font-weight:800; white-space:nowrap;}
+
+  .pdf-sheet .p-footer{ margin-top:26px; padding-top:12px; border-top:1px solid var(--p-line);
+    font-size:9.5px; color:var(--p-faint); text-align:center; line-height:1.6;}
+  .pdf-sheet .p-footer b{ color:var(--p-muted);}
+
+  @media print{
+    @page{ size:A4; margin:0; }
+    body{ display:block !important; height:auto !important; background:#fff !important; padding:0 !important; }
+    body > *:not(#pdf-root){ display:none !important; }
+    #pdf-root{ display:block !important; }
+    .pdf-sheet{ box-shadow:none; }
   }
 </style>
 </head>
@@ -954,11 +1028,17 @@
     </div>
     <div class="btn-wrap">
       <a id="wa-btn" class="btn btn-wa" href="#" target="_blank">📱 ENVIAR POR WHATSAPP</a>
+      <button class="btn btn-pdf-dl" onclick="descargarPDF()">📄 DESCARGAR PDF</button>
       <button class="btn btn-secondary" onclick="goTo(6)">← Volver</button>
     </div>
   </div>
 </div>
 </div>
+
+<!-- ═══════════════════════════════════════════
+     HOJA PARA PDF (oculta en pantalla, se imprime)
+══════════════════════════════════════════════ -->
+<div id="pdf-root"><div class="pdf-sheet" id="pdf-sheet"></div></div>
 
 <!-- ═══════════════════════════════════════════
      JAVASCRIPT
@@ -1414,7 +1494,132 @@ function calcularYMostrar(){
 
   document.getElementById('wa-btn').href=`https://wa.me/2994520532?text=${encodeURIComponent(wa)}`;
 
+  // ── Hoja PDF (mismo diseño que el generador) ──
+  construirHojaPDF({
+    fechaTxt, horaTxt, totalPanes, salsasElegidas, TOTAL,
+    envioTxt, mozoTxt, costoEnvio, costoMozo,
+    n, dinero: $
+  });
+
   goTo(7);
+}
+
+// ── Construcción de la hoja para PDF ───────
+function pEsc(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function construirHojaPDF(d){
+  // Detalle del pedido
+  let rows = '';
+
+  // Pernil + panes + salsas
+  let salsasLis = '';
+  if(d.salsasElegidas.length){
+    salsasLis = '<ul class="subitems"><li class="sublabel">Salsas incluidas (sin TACC):</li>' +
+      d.salsasElegidas.map(([k,v])=>`<li>${pEsc(k)} (${v})</li>`).join('') + '</ul>';
+  }
+  rows += `<tr>
+    <td><div class="item">Pernil de ${pEsc(cap(state.tipo))}</div>
+        <div class="desc">Incluye ${d.totalPanes} panes árabes</div>${salsasLis}</td>
+    <td class="num">${state.personas} pers.</td>
+  </tr>`;
+
+  // Empanadas
+  const empArr=[['Carne',state.nums['emp-carne']],['Jamón & Queso',state.nums['emp-jq']],
+    ['Choclo',state.nums['emp-choclo']],['Verdura',state.nums['emp-verdura']]].filter(([,v])=>v>0);
+  if(empArr.length){
+    const totalEmp = empArr.reduce((a,[,v])=>a+v,0);
+    const subs='<ul class="subitems">'+empArr.map(([k,v])=>`<li>${pEsc(k)}: ${v} u.</li>`).join('')+'</ul>';
+    rows += `<tr><td><div class="item">Empanadas</div>${subs}</td><td class="num">${totalEmp} u.</td></tr>`;
+  }
+
+  // Tablas
+  const tabArr=[['Chica',state.nums['tabla-chica']],['Mediana',state.nums['tabla-mediana']],
+    ['Grande',state.nums['tabla-grande']]].filter(([,v])=>v>0);
+  if(tabArr.length){
+    const totalTab = tabArr.reduce((a,[,v])=>a+v,0);
+    const subs='<ul class="subitems">'+tabArr.map(([k,v])=>`<li>Tabla ${pEsc(k)}: ${v} u.</li>`).join('')+'</ul>';
+    rows += `<tr><td><div class="item">Tablas de fiambre premium</div>${subs}</td><td class="num">${totalTab} u.</td></tr>`;
+  }
+
+  // Pan Sin TACC
+  if(state.nums['pan-sin-tacc']>0){
+    rows += `<tr><td><div class="item">Pan Sin TACC</div>
+      <div class="desc">${state.nums['pan-sin-tacc']*12} unidades · sujeto a disponibilidad</div></td>
+      <td class="num">${state.nums['pan-sin-tacc']} doc.</td></tr>`;
+  }
+
+  // Modalidad de entrega
+  let modalidad='';
+  if(state.entrega==='retiro') modalidad='Retiro en el local · San Martín 1716, Neuquén Capital';
+  else if(d.costoEnvio>0) modalidad=`${d.envioTxt} · ${d.dinero(d.costoEnvio)}` + (state.direccion?` · ${state.direccion}`:'');
+  else if(d.costoMozo>0) modalidad=`${d.mozoTxt} · ${d.dinero(d.costoMozo)}` + (state.direccion?` · ${state.direccion}`:'');
+
+  const html = `
+  <div class="p-header">
+    <div>
+      <div class="brand-name">TÍO RUDY</div>
+      <div class="brand-sub">Servicio de Pernil</div>
+      <div class="brand-tag">Perniles &amp; catering para eventos · Neuquén Capital</div>
+    </div>
+    <div class="p-header-right">
+      <div class="doc-title">PRESUPUESTO</div>
+      <div><b>San Martín 1716</b></div>
+      <div>Cel. 2994520532</div>
+    </div>
+  </div>
+
+  <div class="info-row">
+    <div class="p-info-box">
+      <div class="label">Cliente</div>
+      <div class="line"><b>${pEsc(state.nombre)||'—'}</b></div>
+      ${state.tel?`<div class="line">Tel: ${pEsc(state.tel)}</div>`:''}
+    </div>
+    <div class="p-info-box">
+      <div class="label">Entrega</div>
+      <div class="line"><b>${pEsc(d.fechaTxt)}</b></div>
+      <div class="line">Horario: ${pEsc(d.horaTxt)}</div>
+      ${state.direccion?`<div class="line">Dirección: ${pEsc(state.direccion)}</div>`:''}
+    </div>
+  </div>
+
+  <div class="section-title">Detalle del pedido</div>
+  <table class="detail">
+    <thead><tr><th>Ítem</th><th class="num">Cantidad</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>
+
+  <div class="delivery">
+    <div>
+      <div class="d-label">Modalidad · Servicio</div>
+      <div class="d-val">${pEsc(modalidad)||'—'}</div>
+    </div>
+  </div>
+
+  ${state.obs?`<div class="section-title">Observaciones</div><div style="margin-bottom:14px;color:var(--p-muted);">${pEsc(state.obs)}</div>`:''}
+
+  <div class="section-title">Resumen de cuenta</div>
+  <div class="p-total-row">
+    <div class="total-box">
+      <span class="t-label">Total</span>
+      <span class="t-val">${d.dinero(d.TOTAL)}</span>
+    </div>
+  </div>
+
+  <div class="p-footer">
+    <b>TÍO RUDY — Servicio de Pernil</b> · San Martín 1716, Neuquén Capital · Cel. 2994520532<br>
+    Presupuesto sujeto a confirmación. Valores expresados en pesos argentinos.
+  </div>`;
+
+  document.getElementById('pdf-sheet').innerHTML = html;
+}
+
+// ── Descargar PDF (imprimir → guardar como PDF) ──
+function descargarPDF(){
+  const tituloOriginal = document.title;
+  const limpio = (state.nombre||'cliente').replace(/[^\wáéíóúñ ]/gi,'').trim();
+  document.title = `Presupuesto · ${limpio} · Tío Rudy`;
+  window.print();
+  setTimeout(()=>{ document.title = tituloOriginal; }, 500);
 }
 
 function cap(s){ return s ? s.charAt(0).toUpperCase()+s.slice(1) : ''; }
