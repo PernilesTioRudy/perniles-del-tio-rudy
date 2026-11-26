@@ -496,71 +496,110 @@
   }
 
   /* ════════════════════════════════════════════
-     HOJA PDF (mismo diseño que el generador)
+     HOJA PDF – identidad de la web (marrón · dorado · crema)
   ════════════════════════════════════════════ */
   #pdf-root { display: none; }
 
-  .pdf-sheet{
-    --brick:#8c2b1e; --brick-d:#6f2116; --p-cream:#faf6f3; --p-line:#ecdfd8;
-    --p-ink:#2b2320; --p-muted:#6b5a52; --p-faint:#9a8a80;
-    width:210mm; min-height:297mm; background:#fff; padding:16mm 16mm 14mm;
-    font-family:'Helvetica Neue',Arial,sans-serif;
-    font-size:11.5px; line-height:1.45; color:var(--p-ink); margin:0 auto;
+  .pv{
+    --pv-dark:#2A1810; --pv-brown:#5C3A1E; --pv-brown2:#8B5A2B;
+    --pv-gold:#D4A044; --pv-gold2:#F0C060; --pv-cream:#FDF6EC; --pv-cream2:#F7EBD8;
+    --pv-line:#E8D8C0; --pv-ink:#2A1810; --pv-muted:#6E5644;
+    width:210mm; min-height:297mm; margin:0 auto; background:var(--pv-cream);
+    display:flex; flex-direction:column;
+    font-family:'Lato','Helvetica Neue',Arial,sans-serif; font-size:13.5px; line-height:1.45; color:var(--pv-ink);
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
   }
-  .pdf-sheet .p-header{ display:flex; justify-content:space-between; align-items:flex-start;
-    border-bottom:3px solid var(--brick); padding-bottom:14px; margin-bottom:22px;}
-  .pdf-sheet .brand-name{ font-size:26px; font-weight:800; letter-spacing:1px; color:var(--brick); line-height:1;}
-  .pdf-sheet .brand-sub{ font-size:12px; font-weight:600; color:var(--p-muted); letter-spacing:3px; margin-top:3px; text-transform:uppercase;}
-  .pdf-sheet .brand-tag{ font-size:10.5px; color:var(--p-faint); margin-top:6px;}
-  .pdf-sheet .p-header-right{ text-align:right; font-size:10.5px; color:#4a3f39;}
-  .pdf-sheet .p-header-right .doc-title{ font-size:15px; font-weight:800; color:var(--p-ink); letter-spacing:1px; margin-bottom:6px;}
-  .pdf-sheet .p-header-right div{ margin-bottom:2px;}
+  .pv *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .pv .serif{ font-family:'Playfair Display',Georgia,serif; }
 
-  .pdf-sheet .info-row{ display:flex; gap:14px; margin-bottom:20px;}
-  .pdf-sheet .p-info-box{ flex:1; background:var(--p-cream); border:1px solid var(--p-line); border-radius:8px; padding:12px 14px;}
-  .pdf-sheet .p-info-box .label{ font-size:9px; font-weight:700; letter-spacing:1.5px; color:var(--brick); text-transform:uppercase; margin-bottom:6px;}
-  .pdf-sheet .p-info-box .line{ margin-bottom:3px;}
-  .pdf-sheet .p-info-box .line b{ color:var(--p-ink);}
+  /* Cabecera */
+  .pv-hero{
+    position:relative; overflow:hidden;
+    background:linear-gradient(135deg,#1a0e08 0%,var(--pv-dark) 40%,var(--pv-brown) 100%);
+    color:#fff; padding:8mm 14mm 7.5mm; display:flex; align-items:center; gap:7mm;
+  }
+  .pv-hero::after{ content:""; position:absolute; right:-30mm; top:-30mm; width:110mm; height:110mm; border-radius:50%;
+    background:radial-gradient(circle,rgba(240,192,96,.22) 0%,rgba(240,192,96,0) 65%); }
+  .pv-logo{ width:28mm; height:28mm; border-radius:50%; object-fit:cover; border:3px solid var(--pv-gold);
+    box-shadow:0 0 0 4px rgba(212,160,68,.25); flex-shrink:0; position:relative; z-index:1; background:#000; }
+  .pv-brand{ flex:1; position:relative; z-index:1; }
+  .pv-brand .kicker{ font-size:12px; letter-spacing:4px; text-transform:uppercase; color:var(--pv-gold2); font-weight:700; }
+  .pv-brand .name{ font-family:'Playfair Display',Georgia,serif; font-weight:900; font-size:40px; line-height:1.05; color:#fff; margin:2px 0 6px; }
+  .pv-brand .tag{ font-size:12.5px; color:rgba(255,255,255,.75); letter-spacing:.3px; }
+  .pv-brand .tag b{ color:var(--pv-gold2); font-weight:700; }
+  .pv-doc{ text-align:right; position:relative; z-index:1; flex-shrink:0; }
+  .pv-doc .pill{ display:inline-block; background:linear-gradient(135deg,var(--pv-gold),var(--pv-gold2)); color:var(--pv-dark);
+    font-weight:900; font-size:15px; letter-spacing:3px; padding:8px 16px; border-radius:99px; }
+  .pv-doc .meta{ margin-top:10px; font-size:12px; color:rgba(255,255,255,.8); line-height:1.6; }
+  .pv-doc .meta b{ color:#fff; }
+  .pv-goldbar{ height:5px; background:linear-gradient(90deg,var(--pv-gold),var(--pv-gold2),var(--pv-gold)); }
 
-  .pdf-sheet .section-title{ font-size:12px; font-weight:800; letter-spacing:1px; color:var(--brick);
-    text-transform:uppercase; margin:4px 0 10px; display:flex; align-items:center; gap:8px;}
-  .pdf-sheet .section-title::after{ content:""; flex:1; height:1px; background:var(--p-line);}
+  /* Cuerpo */
+  .pv-body{ padding:6.5mm 14mm 5mm; flex:1; display:flex; flex-direction:column; gap:5mm; }
 
-  .pdf-sheet table.detail{ width:100%; border-collapse:collapse;}
-  .pdf-sheet .detail th{ text-align:left; font-size:9px; letter-spacing:1px; text-transform:uppercase;
-    color:var(--p-faint); font-weight:700; padding:4px 8px; border-bottom:1.5px solid var(--p-line);}
-  .pdf-sheet .detail th.num,.pdf-sheet .detail td.num{ text-align:right; white-space:nowrap;}
-  .pdf-sheet .detail td{ padding:7px 8px; border-bottom:1px solid #f2eae5; vertical-align:top;}
-  .pdf-sheet .detail td .item{ font-weight:700; color:var(--p-ink);}
-  .pdf-sheet .detail td .desc{ font-size:10.5px; color:var(--p-muted); margin-top:2px;}
-  .pdf-sheet .detail tr:last-child td{ border-bottom:none;}
-  .pdf-sheet .subitems{ list-style:none; font-size:10.5px; color:var(--p-muted); margin-top:3px; padding:0;}
-  .pdf-sheet .subitems li{ padding-left:14px; position:relative; margin-bottom:1px;}
-  .pdf-sheet .subitems li::before{ content:"•"; color:#c88; position:absolute; left:2px;}
-  .pdf-sheet .subitems li.sublabel{ font-style:italic; color:var(--p-faint); padding-left:0;}
-  .pdf-sheet .subitems li.sublabel::before{ content:"";}
+  .pv-cards{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:4mm; }
+  .pv-card{ background:#fff; border:1px solid var(--pv-line); border-top:4px solid var(--pv-gold); border-radius:10px; padding:3.5mm 4.5mm; }
+  .pv-card .lbl{ font-size:11px; font-weight:900; letter-spacing:2px; text-transform:uppercase; color:var(--pv-brown2); margin-bottom:5px; }
+  .pv-card .big{ font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:17px; line-height:1.25; color:var(--pv-dark); margin-bottom:4px; word-break:break-word; }
+  .pv-card .ln{ font-size:13px; color:var(--pv-muted); margin-top:2px; word-break:break-word; }
+  .pv-card .ln b{ color:var(--pv-ink); }
 
-  .pdf-sheet .delivery{ background:var(--p-ink); color:#f5ede8; border-radius:8px; padding:14px 18px;
-    margin:18px 0; display:flex; gap:26px; flex-wrap:wrap;}
-  .pdf-sheet .delivery .d-label{ font-size:8.5px; letter-spacing:1.5px; text-transform:uppercase; color:#c9a89a; margin-bottom:3px;}
-  .pdf-sheet .delivery .d-val{ font-size:12px; font-weight:600;}
+  .pv-sec{ display:flex; align-items:center; gap:10px; margin-bottom:3mm; }
+  .pv-sec h3{ font-family:'Playfair Display',Georgia,serif; font-weight:900; font-size:20px; color:var(--pv-dark); white-space:nowrap; }
+  .pv-sec::after{ content:""; flex:1; height:2px; background:linear-gradient(90deg,var(--pv-gold),rgba(212,160,68,0)); }
 
-  .pdf-sheet .p-total-row{ display:flex; justify-content:flex-end; margin-top:8px;}
-  .pdf-sheet .total-box{ background:var(--brick); color:#fff; border-radius:10px; padding:16px 26px;
-    min-width:260px; display:flex; justify-content:space-between; align-items:center; gap:20px;}
-  .pdf-sheet .total-box .t-label{ font-size:12px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase;}
-  .pdf-sheet .total-box .t-val{ font-size:24px; font-weight:800; white-space:nowrap;}
+  .pv-table{ width:100%; border-collapse:separate; border-spacing:0; background:#fff; border:1px solid var(--pv-line); border-radius:10px; overflow:hidden; }
+  .pv-table th{ background:var(--pv-dark); color:var(--pv-gold2); font-size:11.5px; font-weight:900; letter-spacing:1.5px;
+    text-transform:uppercase; text-align:left; padding:9px 12px; }
+  .pv-table td{ padding:9px 12px; border-top:1px solid var(--pv-line); vertical-align:top; font-size:13.5px; }
+  .pv-table tbody tr:first-child td{ border-top:none; }
+  .pv-table tbody tr:nth-child(even) td{ background:var(--pv-cream); }
+  .pv-table tr{ break-inside:avoid; page-break-inside:avoid; }
+  .pv-table .r{ text-align:right; white-space:nowrap; }
+  .pv-table .c{ text-align:center; white-space:nowrap; }
+  .pv-table .it{ font-weight:900; font-size:15px; color:var(--pv-dark); }
+  .pv-table .ds{ font-size:12.5px; color:var(--pv-muted); margin-top:2px; }
+  .pv-table .amt{ font-weight:900; font-size:15px; color:var(--pv-dark); }
+  .pv-chips{ display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
+  .pv-chips .chip{ background:var(--pv-cream2); border:1px solid var(--pv-line); color:var(--pv-brown); font-size:11.5px; font-weight:700;
+    padding:3px 9px; border-radius:99px; }
+  .pv-chips .chip i{ font-style:normal; color:var(--pv-brown2); opacity:.8; }
+  .pv-chips .chip.head{ background:transparent; border-color:transparent; padding-left:0; color:var(--pv-muted); font-weight:400; font-style:italic; }
 
-  .pdf-sheet .p-footer{ margin-top:26px; padding-top:12px; border-top:1px solid var(--p-line);
-    font-size:9.5px; color:var(--p-faint); text-align:center; line-height:1.6;}
-  .pdf-sheet .p-footer b{ color:var(--p-muted);}
+  .pv-bottom{ display:grid; grid-template-columns:1.15fr 1fr; gap:6mm; align-items:start; }
+  .pv-notes{ display:flex; flex-direction:column; gap:4mm; }
+  .pv-note{ background:#fff; border:1px solid var(--pv-line); border-left:4px solid var(--pv-gold); border-radius:8px; padding:3.5mm 4.5mm; }
+  .pv-note .lbl{ font-size:11px; font-weight:900; letter-spacing:2px; text-transform:uppercase; color:var(--pv-brown2); margin-bottom:4px; }
+  .pv-note p{ font-size:13px; color:var(--pv-ink); white-space:pre-line; }
+  .pv-note ul{ list-style:none; padding:0; margin:0; }
+  .pv-note li{ font-size:12.5px; color:var(--pv-muted); padding-left:14px; position:relative; margin-top:3px; }
+  .pv-note li::before{ content:""; position:absolute; left:0; top:7px; width:6px; height:6px; border-radius:50%; background:var(--pv-gold); }
+
+  .pv-totals{ background:#fff; border:1px solid var(--pv-line); border-radius:12px; overflow:hidden; }
+  .pv-totals .row{ display:flex; justify-content:space-between; gap:10px; padding:8px 16px; font-size:13.5px; border-bottom:1px solid var(--pv-line); }
+  .pv-totals .row span:first-child{ color:var(--pv-muted); }
+  .pv-totals .row span:last-child{ font-weight:700; white-space:nowrap; }
+  .pv-total{ background:linear-gradient(135deg,var(--pv-dark),var(--pv-brown)); color:#fff; padding:12px 16px;
+    display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .pv-total .tl{ font-size:13px; font-weight:900; letter-spacing:3px; text-transform:uppercase; color:var(--pv-gold2); }
+  .pv-total .tv{ font-family:'Playfair Display',Georgia,serif; font-weight:900; font-size:30px; color:var(--pv-gold2); white-space:nowrap; }
+  .pv-pay{ padding:8px 16px 10px; background:var(--pv-cream2); }
+  .pv-pay .row{ border:none; padding:6px 0; }
+  .pv-pay .blank{ flex:1; border-bottom:1.5px dashed var(--pv-brown2); margin:0 0 4px 10px; min-width:30mm; }
+
+  /* Pie */
+  .pv-foot{ background:var(--pv-dark); color:rgba(255,255,255,.85); padding:4.5mm 14mm; display:flex; justify-content:space-between;
+    align-items:center; gap:6mm; font-size:12.5px; margin-top:auto; }
+  .pv-foot small{ display:block; font-size:10.5px; color:rgba(255,255,255,.55); margin-top:3px; }
+  .pv-foot b{ color:var(--pv-gold2); }
+  .pv-foot .thanks{ font-family:'Playfair Display',Georgia,serif; font-style:italic; font-size:16px; color:var(--pv-gold2); white-space:nowrap; }
 
   @media print{
     @page{ size:A4; margin:0; }
-    body{ display:block !important; height:auto !important; background:#fff !important; padding:0 !important; }
+    html, body{ background:#FDF6EC !important; }
+    body{ display:block !important; height:auto !important; padding:0 !important; }
     body > *:not(#pdf-root){ display:none !important; }
     #pdf-root{ display:block !important; }
-    .pdf-sheet{ box-shadow:none; }
   }
 </style>
 </head>
@@ -1038,7 +1077,7 @@
 <!-- ═══════════════════════════════════════════
      HOJA PARA PDF (oculta en pantalla, se imprime)
 ══════════════════════════════════════════════ -->
-<div id="pdf-root"><div class="pdf-sheet" id="pdf-sheet"></div></div>
+<div id="pdf-root"><div class="pv" id="pdf-sheet"></div></div>
 
 <!-- ═══════════════════════════════════════════
      JAVASCRIPT
@@ -1494,10 +1533,12 @@ function calcularYMostrar(){
 
   document.getElementById('wa-btn').href=`https://wa.me/2994520532?text=${encodeURIComponent(wa)}`;
 
-  // ── Hoja PDF (mismo diseño que el generador) ──
+  // ── Hoja PDF ──
   construirHojaPDF({
     fechaTxt, horaTxt, totalPanes, salsasElegidas, TOTAL,
     envioTxt, mozoTxt, costoEnvio, costoMozo,
+    costoPorPersona, totalPernil, precioEmp,
+    precioTablaC, precioTablaM, precioTablaG,
     n, dinero: $
   });
 
@@ -1508,106 +1549,148 @@ function calcularYMostrar(){
 function pEsc(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
 function construirHojaPDF(d){
-  // Detalle del pedido
+  const $ = d.dinero;
+  const p = state.personas;
+  const n = state.nums;
+  const fila = (item, desc, cant, unit, importe, extra='') => `<tr>
+      <td><div class="it">${item}</div>${desc?`<div class="ds">${desc}</div>`:''}${extra}</td>
+      <td class="c">${cant}</td>
+      <td class="r">${unit}</td>
+      <td class="r amt">${importe}</td>
+    </tr>`;
+
   let rows = '';
+  let subtotalPedido = 0;
 
   // Pernil + panes + salsas
-  let salsasLis = '';
-  if(d.salsasElegidas.length){
-    salsasLis = '<ul class="subitems"><li class="sublabel">Salsas incluidas (sin TACC):</li>' +
-      d.salsasElegidas.map(([k,v])=>`<li>${pEsc(k)} (${v})</li>`).join('') + '</ul>';
-  }
-  rows += `<tr>
-    <td><div class="item">Pernil de ${pEsc(cap(state.tipo))}</div>
-        <div class="desc">Incluye ${d.totalPanes} panes árabes</div>${salsasLis}</td>
-    <td class="num">${state.personas} pers.</td>
-  </tr>`;
+  const chips = d.salsasElegidas.length
+    ? `<div class="pv-chips"><span class="chip head">Salsas sin TACC:</span>${
+        d.salsasElegidas.map(([k,v])=>`<span class="chip">${pEsc(k)} <i>×${v}</i></span>`).join('')}</div>`
+    : '';
+  rows += fila(`Pernil de ${pEsc(cap(state.tipo))}`, `Incluye ${d.totalPanes} panes árabes`,
+               `${p} pers.`, $(d.costoPorPersona), $(d.totalPernil), chips);
+  subtotalPedido += d.totalPernil;
 
   // Empanadas
-  const empArr=[['Carne',state.nums['emp-carne']],['Jamón & Queso',state.nums['emp-jq']],
-    ['Choclo',state.nums['emp-choclo']],['Verdura',state.nums['emp-verdura']]].filter(([,v])=>v>0);
+  const empArr=[['Carne',n['emp-carne']],['Jamón y queso',n['emp-jq']],['Choclo',n['emp-choclo']],['Verdura',n['emp-verdura']]].filter(([,v])=>v>0);
   if(empArr.length){
-    const totalEmp = empArr.reduce((a,[,v])=>a+v,0);
-    const subs='<ul class="subitems">'+empArr.map(([k,v])=>`<li>${pEsc(k)}: ${v} u.</li>`).join('')+'</ul>';
-    rows += `<tr><td><div class="item">Empanadas</div>${subs}</td><td class="num">${totalEmp} u.</td></tr>`;
+    const tot = empArr.reduce((a,[,v])=>a+v,0);
+    const det = empArr.map(([k,v])=>`${k} ${v}`).join(' · ');
+    rows += fila('Empanadas', det, `${tot} u.`, $(d.precioEmp), $(tot*d.precioEmp));
+    subtotalPedido += tot*d.precioEmp;
   }
 
-  // Tablas
-  const tabArr=[['Chica',state.nums['tabla-chica']],['Mediana',state.nums['tabla-mediana']],
-    ['Grande',state.nums['tabla-grande']]].filter(([,v])=>v>0);
-  if(tabArr.length){
-    const totalTab = tabArr.reduce((a,[,v])=>a+v,0);
-    const subs='<ul class="subitems">'+tabArr.map(([k,v])=>`<li>Tabla ${pEsc(k)}: ${v} u.</li>`).join('')+'</ul>';
-    rows += `<tr><td><div class="item">Tablas de fiambre premium</div>${subs}</td><td class="num">${totalTab} u.</td></tr>`;
+  // Tablas de fiambre
+  [['Chica','tabla-chica',d.precioTablaC],['Mediana','tabla-mediana',d.precioTablaM],['Grande','tabla-grande',d.precioTablaG]]
+    .forEach(([k,key,precio])=>{
+      if(n[key]>0){
+        rows += fila(`Tabla de fiambre premium · ${k}`, '', `${n[key]} u.`, $(precio), $(n[key]*precio));
+        subtotalPedido += n[key]*precio;
+      }
+    });
+
+  // Pan sin TACC
+  if(n['pan-sin-tacc']>0){
+    rows += fila('Pan sin TACC', `${n['pan-sin-tacc']*12} unidades · sujeto a disponibilidad`,
+                 `${n['pan-sin-tacc']} doc.`, $(15000), $(n['pan-sin-tacc']*15000));
+    subtotalPedido += n['pan-sin-tacc']*15000;
   }
 
-  // Pan Sin TACC
-  if(state.nums['pan-sin-tacc']>0){
-    rows += `<tr><td><div class="item">Pan Sin TACC</div>
-      <div class="desc">${state.nums['pan-sin-tacc']*12} unidades · sujeto a disponibilidad</div></td>
-      <td class="num">${state.nums['pan-sin-tacc']} doc.</td></tr>`;
+  // Servicio (envío / mozo)
+  let servicio = 0, modalidad = '';
+  if(state.entrega==='retiro'){
+    modalidad = 'Retiro en el local';
+  } else if(d.costoEnvio>0){
+    modalidad = d.envioTxt;
+    servicio = d.costoEnvio;
+    rows += fila(pEsc(d.envioTxt), '', '1', $(d.costoEnvio), $(d.costoEnvio));
+  } else if(d.costoMozo>0){
+    modalidad = d.mozoTxt;
+    servicio = d.costoMozo;
+    const mozos = Math.ceil(p/50);
+    rows += fila(pEsc(d.mozoTxt), 'Corte y servicio del pernil en el evento (1 mozo cada 50 personas)',
+                 `${mozos} ${mozos>1?'mozos':'mozo'}`, $(d.costoMozo/mozos), $(d.costoMozo));
   }
 
-  // Modalidad de entrega
-  let modalidad='';
-  if(state.entrega==='retiro') modalidad='Retiro en el local · San Martín 1716, Neuquén Capital';
-  else if(d.costoEnvio>0) modalidad=`${d.envioTxt} · ${d.dinero(d.costoEnvio)}` + (state.direccion?` · ${state.direccion}`:'');
-  else if(d.costoMozo>0) modalidad=`${d.mozoTxt} · ${d.dinero(d.costoMozo)}` + (state.direccion?` · ${state.direccion}`:'');
+  const hoy = new Date();
+  const emitido = `${String(hoy.getDate()).padStart(2,'0')}/${String(hoy.getMonth()+1).padStart(2,'0')}/${hoy.getFullYear()}`;
+
+  const lugar = state.entrega==='retiro'
+    ? 'San Martín 1716, Neuquén Capital'
+    : (state.direccion || '—');
 
   const html = `
-  <div class="p-header">
+  <div class="pv-hero">
+    <img class="pv-logo" src="logo.png" alt="Tío Rudy">
+    <div class="pv-brand">
+      <div class="kicker">Perniles del</div>
+      <div class="name">Tío Rudy</div>
+      <div class="tag"><b>Más de 30 años</b> · Calidad · Honestidad · Buen gusto</div>
+    </div>
+    <div class="pv-doc">
+      <div class="pill">PRESUPUESTO</div>
+      <div class="meta">Emitido: <b>${emitido}</b><br>San Martín 1716 · Neuquén<br>Cel. <b>299 452-0532</b></div>
+    </div>
+  </div>
+  <div class="pv-goldbar"></div>
+
+  <div class="pv-body">
+    <div class="pv-cards">
+      <div class="pv-card">
+        <div class="lbl">Cliente</div>
+        <div class="big">${pEsc(state.nombre)||'—'}</div>
+        ${state.tel?`<div class="ln">Tel. <b>${pEsc(state.tel)}</b></div>`:''}
+      </div>
+      <div class="pv-card">
+        <div class="lbl">Evento</div>
+        <div class="big">${pEsc(d.fechaTxt)}</div>
+        <div class="ln">Horario: <b>${pEsc(d.horaTxt)}</b></div>
+        <div class="ln">Invitados: <b>${p} personas</b></div>
+      </div>
+      <div class="pv-card">
+        <div class="lbl">Entrega</div>
+        <div class="big">${pEsc(modalidad)||'—'}</div>
+        <div class="ln">${pEsc(lugar)}</div>
+      </div>
+    </div>
+
     <div>
-      <div class="brand-name">TÍO RUDY</div>
-      <div class="brand-sub">Servicio de Pernil</div>
-      <div class="brand-tag">Perniles &amp; catering para eventos · Neuquén Capital</div>
+      <div class="pv-sec"><h3>Detalle del pedido</h3></div>
+      <table class="pv-table">
+        <thead><tr><th>Concepto</th><th class="c">Cant.</th><th class="r">Precio unit.</th><th class="r">Importe</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
     </div>
-    <div class="p-header-right">
-      <div class="doc-title">PRESUPUESTO</div>
-      <div><b>San Martín 1716</b></div>
-      <div>Cel. 2994520532</div>
-    </div>
-  </div>
 
-  <div class="info-row">
-    <div class="p-info-box">
-      <div class="label">Cliente</div>
-      <div class="line"><b>${pEsc(state.nombre)||'—'}</b></div>
-      ${state.tel?`<div class="line">Tel: ${pEsc(state.tel)}</div>`:''}
-    </div>
-    <div class="p-info-box">
-      <div class="label">Entrega</div>
-      <div class="line"><b>${pEsc(d.fechaTxt)}</b></div>
-      <div class="line">Horario: ${pEsc(d.horaTxt)}</div>
-      ${state.direccion?`<div class="line">Dirección: ${pEsc(state.direccion)}</div>`:''}
-    </div>
-  </div>
+    <div class="pv-bottom">
+      <div class="pv-notes">
+        ${state.obs?`<div class="pv-note"><div class="lbl">Observaciones</div><p>${pEsc(state.obs)}</p></div>`:''}
+        <div class="pv-note">
+          <div class="lbl">A tener en cuenta</div>
+          <ul>
+            <li>El pernil se entrega entero (no va fileteado); por eso ofrecemos servicio de mozo de corte.</li>
+            <li>Todas nuestras salsas son sin TACC.</li>
+            <li>Para reservar la fecha, confirmá tu pedido por WhatsApp.</li>
+          </ul>
+        </div>
+      </div>
 
-  <div class="section-title">Detalle del pedido</div>
-  <table class="detail">
-    <thead><tr><th>Ítem</th><th class="num">Cantidad</th></tr></thead>
-    <tbody>${rows}</tbody>
-  </table>
-
-  <div class="delivery">
-    <div>
-      <div class="d-label">Modalidad · Servicio</div>
-      <div class="d-val">${pEsc(modalidad)||'—'}</div>
+      <div class="pv-totals">
+        <div class="row"><span>Pedido</span><span>${$(subtotalPedido)}</span></div>
+        ${servicio>0?`<div class="row"><span>${state.entrega.startsWith('mozo')?'Servicio de mozo':'Envío'}</span><span>${$(servicio)}</span></div>`:''}
+        <div class="pv-total"><span class="tl">Total</span><span class="tv">${$(d.TOTAL)}</span></div>
+        <div class="pv-pay">
+          <div class="row"><span>Seña</span><span class="blank"></span></div>
+          <div class="row"><span>Saldo a pagar</span><span class="blank"></span></div>
+        </div>
+      </div>
     </div>
   </div>
 
-  ${state.obs?`<div class="section-title">Observaciones</div><div style="margin-bottom:14px;color:var(--p-muted);">${pEsc(state.obs)}</div>`:''}
-
-  <div class="section-title">Resumen de cuenta</div>
-  <div class="p-total-row">
-    <div class="total-box">
-      <span class="t-label">Total</span>
-      <span class="t-val">${d.dinero(d.TOTAL)}</span>
-    </div>
-  </div>
-
-  <div class="p-footer">
-    <b>TÍO RUDY — Servicio de Pernil</b> · San Martín 1716, Neuquén Capital · Cel. 2994520532<br>
-    Presupuesto sujeto a confirmación. Valores expresados en pesos argentinos.
+  <div class="pv-foot">
+    <div><b>Perniles del Tío Rudy</b> · San Martín 1716, Neuquén Capital · WhatsApp <b>299 452-0532</b>
+      <small>Presupuesto sujeto a confirmación. Valores expresados en pesos argentinos.</small></div>
+    <div class="thanks">¡Gracias por elegirnos!</div>
   </div>`;
 
   document.getElementById('pdf-sheet').innerHTML = html;
