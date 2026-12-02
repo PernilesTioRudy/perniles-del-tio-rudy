@@ -626,6 +626,16 @@
   </div>
 </div>
 
+<!-- VACACIONES MODAL -->
+<div class="modal-overlay" id="modal-vacaciones">
+  <div class="modal-box">
+    <h3>🏖️ Estamos de vacaciones</h3>
+    <p>Del <strong>1 al 15 de enero de 2027</strong> no tomamos pedidos.</p>
+    <div class="alt">✅ Volvemos el <strong>sábado 16 de enero</strong>. Elegí otra fecha y armamos tu presupuesto.</div>
+    <button class="btn btn-primary" onclick="closeVacaciones()">ENTENDIDO</button>
+  </div>
+</div>
+
 <!-- HEADER -->
 <header class="app-header">
   <a href="index.html" style="display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit">
@@ -1158,9 +1168,20 @@ function validateS1(){
   document.getElementById('btn-s1').disabled = !ok;
 }
 
+// Vacaciones: cerrado del 1 al 15 de enero de 2027 (volvemos el 16)
+const VACACIONES = { desde: '2027-01-01', hasta: '2027-01-15' };
+
 function checkDomingo(){
   const v = document.getElementById('inp-fecha').value;
   if(!v) return;
+  const dia = v.slice(0,10);
+  if(dia >= VACACIONES.desde && dia <= VACACIONES.hasta){
+    document.getElementById('modal-vacaciones').classList.add('show');
+    document.getElementById('inp-fecha').value='';
+    state.fecha='';
+    validateS1();
+    return;
+  }
   const d = new Date(v);
   if(d.getDay()===0){
     document.getElementById('modal-domingo').classList.add('show');
@@ -1170,6 +1191,7 @@ function checkDomingo(){
   }
 }
 function closeDomingo(){ document.getElementById('modal-domingo').classList.remove('show'); }
+function closeVacaciones(){ document.getElementById('modal-vacaciones').classList.remove('show'); }
 
 // ── S2 Salsas ──────────────────────────────
 function buildSalsas(){
@@ -1386,17 +1408,21 @@ function calcularYMostrar(){
   const p=state.personas;
   if(state.entrega==='envio-capital')  { costoEnvio=10000; envioTxt='Envío a domicilio – Capital'; }
   if(state.entrega==='envio-alred')    { costoEnvio=25000; envioTxt='Envío a domicilio – Alrededores'; }
+  // Mozo de corte: precio por mozo (1 cada 50 personas), vigente desde diciembre 2026
+  //   10–29 pers.: $40.000 Capital / $60.000 Alrededores
+  //   30–39 pers.: $50.000 Capital / $70.000 Alrededores
+  //   40 o más:    $60.000 Capital / $80.000 Alrededores
+  const tarifaMozo = (zona) => {
+    const capital = p<=29 ? 40000 : p<=39 ? 50000 : 60000;
+    return zona==='capital' ? capital : capital + 20000;
+  };
   if(state.entrega==='mozo-capital'){
     mozoTxt='Mozo de corte en Neuquén Capital';
-    const mozos=Math.ceil(p/50);
-    const tarifaMozo = t==='dic' ? (p<=39?50000:60000) : (p<=39?40000:50000);
-    costoMozo = mozos * tarifaMozo;
+    costoMozo = Math.ceil(p/50) * tarifaMozo('capital');
   }
   if(state.entrega==='mozo-alred'){
     mozoTxt='Mozo de corte en Alrededores';
-    const mozos=Math.ceil(p/50);
-    const tarifaMozo = t==='dic' ? (p<=39?70000:80000) : (p<=39?60000:70000);
-    costoMozo = mozos * tarifaMozo;
+    costoMozo = Math.ceil(p/50) * tarifaMozo('alred');
   }
 
   // Opcionales
