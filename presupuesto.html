@@ -630,7 +630,7 @@
 <div class="modal-overlay" id="modal-vacaciones">
   <div class="modal-box">
     <h3>🏖️ Estamos de vacaciones</h3>
-    <p>Del <strong>1 al 15 de enero de 2027</strong> no tomamos pedidos.</p>
+    <p>Del <strong>4 al 15 de enero de 2027</strong> no tomamos pedidos.</p>
     <div class="alt">✅ Volvemos el <strong>sábado 16 de enero</strong>. Elegí otra fecha y armamos tu presupuesto.</div>
     <button class="btn btn-primary" onclick="closeVacaciones()">ENTENDIDO</button>
   </div>
@@ -1168,8 +1168,8 @@ function validateS1(){
   document.getElementById('btn-s1').disabled = !ok;
 }
 
-// Vacaciones: cerrado del 1 al 15 de enero de 2027 (volvemos el 16)
-const VACACIONES = { desde: '2027-01-01', hasta: '2027-01-15' };
+// Vacaciones: cerrado del 4 al 15 de enero de 2027 (volvemos el 16)
+const VACACIONES = { desde: '2027-01-04', hasta: '2027-01-15' };
 
 function checkDomingo(){
   const v = document.getElementById('inp-fecha').value;
