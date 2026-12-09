@@ -5,7 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Perniles del Tío Rudy – Presupuesto</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Lato:wght@400;700&display=swap" rel="stylesheet">
-<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAJJBjpobjNin18Sp3-TQE9x5zI8PMtXYQ&libraries=places&language=es&region=AR" async defer></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+  // Google Places (API New). Si no carga, la calculadora sigue con OpenStreetMap.
+  var gPlaces = null;
+  function initGoogleDir(){
+    try{ if(google.maps.places && google.maps.places.AutocompleteSuggestion) gPlaces = google.maps.places; }catch(e){}
+  }
+</script>
+<script async src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAwGuW_-lC-88Xh3noCtv5LCZa5LInE0bw&libraries=places&language=es&region=AR&loading=async&callback=initGoogleDir"></script>
 <style>
   :root {
     --gold:    #D4A044;
@@ -600,6 +609,15 @@
     body > *:not(#pdf-root){ display:none !important; }
     #pdf-root{ display:block !important; }
   }
+  /* Sugerencias de dirección (OSM/Photon) */
+  #dir-sugs{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid #e3d3b0;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);z-index:2000;max-height:260px;overflow-y:auto;display:none;}
+  #dir-sugs .sug{padding:10px 14px;cursor:pointer;border-bottom:1px solid #f3ead8;line-height:1.3;}
+  #dir-sugs .sug:last-child{border-bottom:none;}
+  #dir-sugs .sug:hover,#dir-sugs .sug.active{background:#fbf4e4;}
+  #dir-sugs .sug-main{font-weight:700;font-size:.9rem;color:#2A1810;}
+  #dir-sugs .sug-sub{font-size:.76rem;color:#999;margin-top:2px;}
+  #map-container{isolation:isolate;}
+  #dir-sugs .sug-empty{padding:10px 14px;font-size:.82rem;color:#999;}
 </style>
 </head>
 <body>
@@ -842,8 +860,14 @@
           <input type="text" id="inp-direccion" 
             placeholder="Escribí la calle y número..." 
             oninput="onDirInput()"
-            autocomplete="off">
-          <div id="dir-searching" style="display:none;position:absolute;right:14px;top:50%;transform:translateY(-50%);color:#aaa;font-size:.82rem;">🔍</div>
+            onkeydown="onDirKey(event)"
+            onblur="setTimeout(hideSugs,200)"
+            autocomplete="off" style="padding-right:96px">
+          <div id="dir-sugs"></div>
+          <button type="button" id="btn-buscar-dir" onclick="buscarDireccionManual()"
+            style="position:absolute;right:6px;top:50%;transform:translateY(-50%);border:none;border-radius:8px;
+                   background:var(--gold);color:#2A1810;font-weight:700;font-size:.8rem;padding:7px 12px;cursor:pointer;">🔍 Buscar</button>
+          <div id="dir-searching" style="display:none;position:absolute;right:96px;top:50%;transform:translateY(-50%);color:#aaa;font-size:.78rem;">buscando…</div>
         </div>
         <div class="field-error" id="err-dir">Ingresá la dirección del evento.</div>
 
@@ -1248,90 +1272,268 @@ function selectTipo(el){
 }
 
 // ── S4 Entrega ─────────────────────────────
-let autocomplete  = null;
+// Direcciones con OpenStreetMap: sugerencias con Photon (komoot), mapa con Leaflet. Sin clave ni facturación.
 let mapInstance   = null;
 let markerInstance = null;
-let autocompleteReady = false;
+let dirTimer = null;
+let dirAbort = null;
+let dirResults = [];
+let dirActive = -1;
 
-function initAutocomplete(){
-  const input = document.getElementById('inp-direccion');
-  if(!input || autocomplete || !window.google || !window.google.maps || !window.google.maps.places) return;
-  try {
-    autocomplete = new google.maps.places.Autocomplete(input, {
-      componentRestrictions: { country: 'ar' },
-      fields: ['formatted_address','geometry','name'],
-      bounds: new google.maps.LatLngBounds(
-        new google.maps.LatLng(-39.2, -68.8),
-        new google.maps.LatLng(-38.7, -68.0)
-      ),
-      strictBounds: false
-    });
-    autocomplete.addListener('place_changed', onPlaceSelected);
-    autocompleteReady = true;
-  } catch(e){ console.warn('Autocomplete error:', e); }
-}
-
-function tryInitAutocomplete(){
-  if(autocompleteReady) return;
-  if(window.google && window.google.maps && window.google.maps.places){
-    initAutocomplete();
-  } else {
-    // Reintentar hasta que Google Maps esté disponible
-    setTimeout(tryInitAutocomplete, 300);
-  }
-}
-
-function onPlaceSelected(){
-  if(!autocomplete) return;
-  const place = autocomplete.getPlace();
-  if(!place || !place.geometry){ clearMap(); return; }
-  const lat  = place.geometry.location.lat();
-  const lng  = place.geometry.location.lng();
-  const addr = place.formatted_address || place.name || '';
-  state.direccion = addr;
-  state.dirLat = lat;
-  state.dirLng = lng;
-  document.getElementById('inp-direccion').value = addr;
-  showMap(lat, lng, addr);
-  validateS4();
-}
+function esc(t){ return String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 function onDirInput(){
   const val = document.getElementById('inp-direccion').value.trim();
-  if(!val){ clearMap(); state.direccion=''; state.dirLat=null; state.dirLng=null; }
+  // Si edita a mano, la ubicación elegida antes deja de valer
+  state.dirLat = null; state.dirLng = null;
+  if(!val){ clearMap(); hideSugs(); state.direccion=''; }
   else { state.direccion = val; }
+  validateS4();
+  clearTimeout(dirTimer);
+  dirSeq++; setBuscando(false); // descarta búsquedas en curso de un texto viejo
+  if(val.length < 3){ hideSugs(); return; }
+  dirTimer = setTimeout(()=>buscarDireccion(val), 500);
+}
+
+function fetchConTimeout(url, ms){
+  if(dirAbort) dirAbort.abort();
+  const ctrl = new AbortController();
+  dirAbort = ctrl;
+  const t = setTimeout(()=>ctrl.abort(), ms);
+  return fetch(url, {signal: ctrl.signal, headers:{'Accept':'application/json'}}).finally(()=>clearTimeout(t)).then(r=>{
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return r.json();
+  });
+}
+
+function setBuscando(on){
+  document.getElementById('dir-searching').style.display = on ? 'block' : 'none';
+}
+
+function dedupe(lista){
+  const vistos = new Set();
+  return lista.filter(d => d.main && !vistos.has(d.label) && vistos.add(d.label)).slice(0,6);
+}
+
+let dirSeq = 0; // cada búsqueda nueva invalida las anteriores
+
+async function buscarNominatim(q, numTipeado){
+  const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=ar'
+    + '&accept-language=es&viewbox=-69.2,-38.5,-67.4,-39.3&q=' + encodeURIComponent(q);
+  const data = await fetchConTimeout(url, 8000);
+  return dedupe((data||[]).map(n => armarDireccionNominatim(n, numTipeado)));
+}
+
+function conTimeout(promesa, ms){
+  return Promise.race([promesa, new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')), ms))]);
+}
+
+// Google Places: sugerencias. El token agrupa lo tipeado + la elección en una sola sesión (más barato).
+let gToken = null;
+async function buscarGoogle(q){
+  if(!gToken) gToken = new gPlaces.AutocompleteSessionToken();
+  const { suggestions } = await gPlaces.AutocompleteSuggestion.fetchAutocompleteSuggestions({
+    input: q, sessionToken: gToken, includedRegionCodes: ['ar'], language: 'es',
+    // Solo Neuquén Capital y alrededores (Plottier, Senillosa, Centenario, Cipolletti...)
+    locationRestriction: { north: -38.70, south: -39.10, west: -68.50, east: -67.85 },
+    origin: { lat: -38.9516, lng: -68.0591 }
+  });
+  return (suggestions||[]).filter(s => s.placePrediction).slice(0,6).map(s => {
+    const p = s.placePrediction;
+    const txt = p.text ? p.text.toString() : '';
+    return { label: txt.replace(/, Argentina$/, ''), main: p.mainText ? p.mainText.toString() : txt,
+             sub: p.secondaryText ? p.secondaryText.toString().replace(/, Argentina$/, '') : '',
+             google: p, aprox: false };
+  });
+}
+
+// Sugerencias mientras escribe: Google; si no está, Photon; si tampoco, Nominatim.
+async function buscarDireccion(q){
+  const seq = ++dirSeq;
+  const numTipeado = (q.match(/\b(\d{1,5})\b/)||[])[1] || '';
+  setBuscando(true);
+  let res = [];
+  if(gPlaces){
+    try{ res = await conTimeout(buscarGoogle(q), 4000); }catch(e){ console.warn('Google Places:', e); }
+    if(seq !== dirSeq) return;
+    if(res.length){ setBuscando(false); dirResults = res; renderSugs(); return; }
+  }
+  try{
+    const data = await fetchConTimeout('https://photon.komoot.io/api/?limit=8&lat=-38.95&lon=-68.06&q=' + encodeURIComponent(q), 2500);
+    res = dedupe((data.features||[])
+      .filter(f => f.properties && f.properties.countrycode === 'AR')
+      .map(f => armarDireccion(f, numTipeado)));
+  }catch(e){ /* Photon caído o lento: seguimos con Nominatim */ }
+  if(seq !== dirSeq) return;
+  if(!res.length){
+    try{ res = await buscarNominatim(q, numTipeado); }catch(e){ res = []; }
+    if(seq !== dirSeq) return;
+  }
+  setBuscando(false);
+  dirResults = res;
+  if(dirResults.length) renderSugs(); else hideSugs();
+}
+
+// Búsqueda explícita (botón o Enter) con Nominatim, el buscador oficial de OSM
+async function buscarDireccionManual(){
+  clearTimeout(dirTimer);
+  const q = document.getElementById('inp-direccion').value.trim();
+  if(q.length < 3) return;
+  const seq = ++dirSeq;
+  const numTipeado = (q.match(/\b(\d{1,5})\b/)||[])[1] || '';
+  setBuscando(true);
+  try{
+    let res = [];
+    if(gPlaces){ try{ res = await conTimeout(buscarGoogle(q), 4000); }catch(e){ console.warn('Google Places:', e); } }
+    if(seq !== dirSeq) return;
+    if(!res.length) res = await buscarNominatim(q, numTipeado);
+    if(seq !== dirSeq) return;
+    dirResults = res;
+  }catch(e){
+    if(seq !== dirSeq) return;
+    console.warn('Búsqueda de dirección:', e);
+    dirResults = [];
+  }
+  setBuscando(false);
+  renderSugs();
+}
+
+function armarDireccionNominatim(n, numTipeado){
+  const a = n.address || {};
+  let calle = a.road || a.pedestrian || '';
+  let num = a.house_number || '';
+  let aprox = false, principal;
+  if(calle){
+    if(!num && numTipeado){ num = numTipeado; aprox = true; }
+    principal = (n.name && n.name !== calle && !a.house_number ? n.name + ' – ' : '') + calle + (num ? ' ' + num : '');
+  } else {
+    principal = n.name || (n.display_name||'').split(',')[0];
+  }
+  const ciudad = a.city || a.town || a.village || a.municipality || a.county || '';
+  const barrio = a.suburb || a.neighbourhood || '';
+  const label = [principal, ciudad, a.state].filter(Boolean).join(', ');
+  const sub = [barrio && barrio!==ciudad ? barrio : '', ciudad, a.state].filter(Boolean).join(', ');
+  return { label, main: principal, sub, lat: parseFloat(n.lat), lng: parseFloat(n.lon), aprox };
+}
+
+function armarDireccion(f, numTipeado){
+  const p = f.properties;
+  const [lng, lat] = f.geometry.coordinates;
+  let calle = p.street || '';
+  let num = p.housenumber || '';
+  let aprox = false;
+  let principal;
+  if(calle){
+    // OSM casi no tiene alturas en Neuquén: si no viene, usamos el número que tipeó el cliente
+    if(!num && numTipeado){ num = numTipeado; aprox = true; }
+    principal = (p.name && p.name !== calle && !p.housenumber ? p.name + ' – ' : '') + calle + (num ? ' ' + num : '');
+  } else {
+    principal = p.name || '';
+    if(p.osm_key === 'highway' && numTipeado){ principal += ' ' + numTipeado; aprox = true; }
+  }
+  const ciudad = p.city || p.locality || p.district || p.county || '';
+  const partes = [principal, ciudad, p.state].filter(Boolean);
+  const label = partes.join(', ');
+  const sub = [p.district && p.district!==ciudad ? p.district : '', ciudad, p.state].filter(Boolean).join(', ');
+  return { label, main: principal, sub, lat, lng, aprox };
+}
+
+function renderSugs(){
+  const box = document.getElementById('dir-sugs');
+  dirActive = -1;
+  if(!dirResults.length){
+    box.innerHTML = '<div class="sug-empty">No encontramos esa dirección (o el buscador no respondió). Podés dejarla escrita igual y seguir.</div>';
+    box.style.display = 'block';
+    return;
+  }
+  box.innerHTML = dirResults.map((d,i)=>
+    `<div class="sug" data-i="${i}" onmousedown="event.preventDefault();elegirDireccion(${i})">
+       <div class="sug-main">📍 ${esc(d.main)}</div>
+       <div class="sug-sub">${esc(d.sub)}</div>
+     </div>`).join('');
+  box.style.display = 'block';
+}
+
+function hideSugs(){
+  const box = document.getElementById('dir-sugs');
+  if(box) box.style.display = 'none';
+  dirActive = -1;
+}
+
+function onDirKey(e){
+  const box = document.getElementById('dir-sugs');
+  if(e.key === 'Enter' && dirActive < 0){ e.preventDefault(); buscarDireccionManual(); return; }
+  if(box.style.display !== 'block' || !dirResults.length) return;
+  const items = box.querySelectorAll('.sug');
+  if(e.key === 'ArrowDown'){ e.preventDefault(); dirActive = Math.min(dirActive+1, items.length-1); }
+  else if(e.key === 'ArrowUp'){ e.preventDefault(); dirActive = Math.max(dirActive-1, 0); }
+  else if(e.key === 'Enter'){ if(dirActive>=0){ e.preventDefault(); elegirDireccion(dirActive); } return; }
+  else if(e.key === 'Escape'){ hideSugs(); return; }
+  else return;
+  items.forEach((el,i)=>el.classList.toggle('active', i===dirActive));
+  if(items[dirActive]) items[dirActive].scrollIntoView({block:'nearest'});
+}
+
+async function elegirDireccion(i){
+  const d = dirResults[i];
+  if(!d) return;
+  hideSugs();
+  dirSeq++;
+  const inp = document.getElementById('inp-direccion');
+  inp.value = d.label;
+  state.direccion = d.label;
+  validateS4();
+  if(d.google){
+    // Pedimos la ubicación exacta del lugar elegido (cierra la sesión de Google)
+    setBuscando(true);
+    try{
+      const place = d.google.toPlace();
+      await conTimeout(place.fetchFields({ fields: ['formattedAddress','location'] }), 6000);
+      gToken = null;
+      if(inp.value !== d.label) return; // el cliente siguió escribiendo
+      const label = (place.formattedAddress || d.label).replace(/, Argentina$/, '').replace(/\b[A-Z]\d{4}[A-Z]{0,3}\s+/, '');
+      d.label = label;
+      d.lat = place.location.lat();
+      d.lng = place.location.lng();
+      inp.value = label;
+    }catch(e){
+      console.warn('Google Places (detalle):', e);
+      gToken = null;
+      setBuscando(false);
+      return; // queda la dirección escrita, sin mapa
+    }
+    setBuscando(false);
+  }
+  state.direccion = d.label;
+  state.dirLat = d.lat;
+  state.dirLng = d.lng;
+  showMap(d.lat, d.lng, d.label, d.aprox);
   validateS4();
 }
 
-function showMap(lat, lng, addr){
-  if(!window.google || !window.google.maps) return;
+function showMap(lat, lng, addr, aprox){
   const preview = document.getElementById('map-preview');
   preview.style.display = 'block';
   document.getElementById('map-address-txt').textContent = addr;
-  document.getElementById('map-coords-txt').textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+  document.getElementById('map-coords-txt').textContent =
+    aprox ? 'Ubicación aproximada sobre la calle' : `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
   document.getElementById('map-open-btn').href =
     `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}`;
 
+  if(!window.L){ return; } // si no cargó Leaflet, igual queda la dirección y el botón
   setTimeout(()=>{
     if(!mapInstance){
-      mapInstance = new google.maps.Map(document.getElementById('map-container'),{
-        center:{lat,lng}, zoom:15,
-        disableDefaultUI: true,
-        zoomControl: true,
-        styles:[{featureType:'poi',elementType:'labels',stylers:[{visibility:'off'}]}]
-      });
-      markerInstance = new google.maps.Marker({
-        position:{lat,lng}, map:mapInstance,
-        icon:{
-          path: google.maps.SymbolPath.CIRCLE,
-          scale: 10,
-          fillColor: '#D4A044', fillOpacity: 1,
-          strokeColor: '#2A1810', strokeWeight: 2
-        }
-      });
+      mapInstance = L.map('map-container', { zoomControl:true, attributionControl:true }).setView([lat,lng], 16);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19, attribution: '© OpenStreetMap'
+      }).addTo(mapInstance);
+      markerInstance = L.circleMarker([lat,lng], {
+        radius: 10, color:'#2A1810', weight:2, fillColor:'#D4A044', fillOpacity:1
+      }).addTo(mapInstance);
     } else {
-      mapInstance.setCenter({lat,lng});
-      markerInstance.setPosition({lat,lng});
+      mapInstance.invalidateSize();
+      mapInstance.setView([lat,lng], 16);
+      markerInstance.setLatLng([lat,lng]);
     }
   }, 50);
 }
@@ -1351,9 +1553,7 @@ function selectEntrega(el){
     state.direccion=''; state.dirLat=null; state.dirLng=null;
     document.getElementById('inp-direccion').value='';
     clearMap();
-  } else {
-    // Iniciar autocomplete en cuanto el campo sea visible
-    setTimeout(tryInitAutocomplete, 100);
+    hideSugs();
   }
   validateS4();
 }
