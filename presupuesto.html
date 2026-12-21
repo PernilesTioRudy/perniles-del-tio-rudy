@@ -579,6 +579,19 @@
   .pv-note{ background:#fff; border:1px solid var(--pv-line); border-left:4px solid var(--pv-gold); border-radius:8px; padding:3.5mm 4.5mm; }
   .pv-note .lbl{ font-size:11px; font-weight:900; letter-spacing:2px; text-transform:uppercase; color:var(--pv-brown2); margin-bottom:4px; }
   .pv-note p{ font-size:13px; color:var(--pv-ink); white-space:pre-line; }
+  .pv-note.pv-mozo{ background:#fff8ec; padding:3mm 4mm; }
+  .pv-note.pv-mozo p{ font-size:11.5px; line-height:1.38; }
+  .pv-note.pv-mozo ol{ list-style:decimal; margin:3px 0 0; padding-left:16px; }
+  .pv-note.pv-mozo li{ font-size:11.5px; line-height:1.38; color:var(--pv-ink); padding-left:2px; margin-top:2px; }
+  .pv-note.pv-mozo li::before{ content:none; }
+  .pv-note.pv-mozo li::marker{ font-weight:900; color:var(--pv-brown2); }
+  /* Con mozo la hoja lleva un recuadro más: se compacta un poco para que entre en un A4 */
+  .pv.con-mozo .pv-body{ gap:3.5mm; padding-top:5mm; }
+  .pv.con-mozo .pv-table td{ padding:4.5px 12px; }
+  .pv.con-mozo .pv-note li{ margin-top:1px; }
+  .pv.con-mozo .pv-note.pv-mozo p, .pv.con-mozo .pv-note.pv-mozo li{ font-size:11px; line-height:1.33; }
+  .pv.con-mozo .pv-notes{ gap:3mm; }
+  .pv.con-mozo .pv-note{ padding:2.6mm 4mm; }
   .pv-note ul{ list-style:none; padding:0; margin:0; }
   .pv-note li{ font-size:12.5px; color:var(--pv-muted); padding-left:14px; position:relative; margin-top:3px; }
   .pv-note li::before{ content:""; position:absolute; left:0; top:7px; width:6px; height:6px; border-radius:50%; background:var(--pv-gold); }
@@ -1754,6 +1767,7 @@ function calcularYMostrar(){
   wa+=`${linea}\n\n`;
   wa+=`💰 *RESUMEN DE CUENTA*\nTotal: $${TOTAL.toLocaleString('es-AR')}\nSeña: $____________\nSALDO A PAGAR: $____________\n${linea}\n\n`;
   if(state.obs) wa+=`📝 *OBSERVACIONES:*\n${state.obs}\n\n`;
+  if(costoMozo>0) wa+=`🔪 *NUESTRO SERVICIO DE MOZO*\n${SPEECH_MOZO}\n${linea}\n\n`;
   wa+=`_¡Gracias por elegirnos para tu evento!_ 👨‍🍳\n\n_Nota: El pernil no va fileteado, por ello ofrecemos servicio de mozo de corte_`;
 
   document.getElementById('wa-btn').href=`https://wa.me/2994520532?text=${encodeURIComponent(wa)}`;
@@ -1769,6 +1783,16 @@ function calcularYMostrar(){
 
   goTo(7);
 }
+
+// ── Speech del servicio de mozo (va en el PDF y en el WhatsApp cuando hay mozo) ──
+// Ojo: el panel de producción lee estos textos. No usar acá "personas", "vacuno/cerdo/mixto",
+// "Horario:", "Modalidad:", "Dirección:", "Tel" ni nombres de salsas/extras.
+const SPEECH_MOZO_INTRO = 'Nuestro mozo llega con anticipación para armar la mesa de corte. Corta el pernil en el momento, a la vista de tus invitados, y lo sirve en pan árabe con nuestras salsas. Se debe tener en cuenta 2 cosas:';
+const SPEECH_MOZO_PUNTOS = [
+  'Necesita disponer de una mesa rectangular para poder preparar todo para el corte.',
+  'El mozo puede esperar para empezar el servicio un máximo de 30 minutos. Pasado ese tiempo, hay un cargo extra de $ 10.000 que se debe abonar al mozo.'
+];
+const SPEECH_MOZO = SPEECH_MOZO_INTRO + '\n' + SPEECH_MOZO_PUNTOS.map((t,i)=>`${i+1}) ${t}`).join('\n');
 
 // ── Construcción de la hoja para PDF ───────
 function pEsc(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
@@ -1890,10 +1914,15 @@ function construirHojaPDF(d){
     <div class="pv-bottom">
       <div class="pv-notes">
         ${state.obs?`<div class="pv-note"><div class="lbl">Observaciones</div><p>${pEsc(state.obs)}</p></div>`:''}
+        ${state.entrega.startsWith('mozo')?`<div class="pv-note pv-mozo">
+          <div class="lbl">Nuestro servicio de mozo</div>
+          <p>${pEsc(SPEECH_MOZO_INTRO)}</p>
+          <ol>${SPEECH_MOZO_PUNTOS.map(t=>`<li>${pEsc(t)}</li>`).join('')}</ol>
+        </div>`:''}
         <div class="pv-note">
           <div class="lbl">A tener en cuenta</div>
           <ul>
-            <li>El pernil se entrega entero (no va fileteado); por eso ofrecemos servicio de mozo de corte.</li>
+            ${state.entrega.startsWith('mozo')?'':'<li>El pernil se entrega entero (no va fileteado); por eso ofrecemos servicio de mozo de corte.</li>'}
             <li>Todas nuestras salsas son sin TACC.</li>
             <li>Para reservar la fecha, confirmá tu pedido por WhatsApp.</li>
           </ul>
@@ -1918,7 +1947,9 @@ function construirHojaPDF(d){
     <div class="thanks">¡Gracias por elegirnos!</div>
   </div>`;
 
-  document.getElementById('pdf-sheet').innerHTML = html;
+  const hoja = document.getElementById('pdf-sheet');
+  hoja.innerHTML = html;
+  hoja.classList.toggle('con-mozo', state.entrega.startsWith('mozo'));
 }
 
 // ── Descargar PDF (imprimir → guardar como PDF) ──
